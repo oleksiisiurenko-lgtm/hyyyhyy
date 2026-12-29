@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyinstaller==6.11.1
+      - name: Build
+        shell: pwsh
+        run: |
+          if (Test-Path EnergyClient.zip) { Expand-Archive EnergyClient.zip -DestinationPath unpacked -Force }
+          $f = Get-ChildItem -Recurse -Filter energy.py | Sort-Object { $_.FullName -notlike "*unpacked*" } | Select-Object -First 1
+          if (-not $f) { Get-ChildItem -Recurse -Name; throw "energy.py не найден: загрузи EnergyClient.zip" }
+          Set-Location $f.DirectoryName
+          pyinstaller --onefile --noconsole --icon icon.ico --name EnergyClient --distpath "$env:GITHUB_WORKSPACE\out" energy.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with: {name: EnergyClient, path: out/EnergyClient.exe}
