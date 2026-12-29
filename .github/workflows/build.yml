@@ -11,7 +11,7 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          if (Test-Path EnergyClient.zip) { Expand-Archive EnergyClient.zip -DestinationPath unpacked -Force }
+          Get-ChildItem *.zip | ForEach-Object { Expand-Archive -LiteralPath $_.FullName -DestinationPath unpacked -Force }
           $f = Get-ChildItem -Recurse -Filter energy.py | Sort-Object { $_.FullName -notlike "*unpacked*" } | Select-Object -First 1
           if (-not $f) { Get-ChildItem -Recurse -Name; throw "energy.py не найден: загрузи EnergyClient.zip" }
           Set-Location $f.DirectoryName
